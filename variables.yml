@@ -9,30 +9,30 @@ release: 1.3.1
 
 # Percona Server for MySQL
 
-ps97recommended: '9.7.2-2.1'
+ps97recommended: '9.7.4-4.1'
 ps84recommended: '8.4.13-13.1'
 ps80recommended: '8.0.46-37.1'
 
 # Percona XtraBackup
 
-pxb97recommended: '9.7.1-rc1.1'
+pxb97recommended: '9.7.2-3.1'
 pxb84recommended: '8.4.0-8.1'
 pxb80recommended: '8.0.35-36.1'
 
 # MySQL Router
 
-router97recommended: '9.7.2'
-router84recommended: '8.4.13-13.1'
+router97recommended: '9.7.4'
+router84recommended: '8.4.13'
 routerrecommended: '8.0.46'
 
 # Other software
 
 haproxyrecommended: '2.8.29-1'
-orchestratorrecommended: '3.2.6-24'
+orchestratorrecommended: '3.2.6-26.1'
 ptrecommended: '3.7.2-1'
-fluentbitrecommended: '5.1.4-1'
-binlogserverrecommended: '0.4.1'
-pmm3recommended: '3.10.0'
+fluentbitrecommended: '5.2.1-1'
+binlogserverrecommended: '0.5.0'
+pmm3recommended: '3.11.0'
 certmanagerrecommended: '1.21.2'
 
 # Platforms
@@ -40,7 +40,7 @@ certmanagerrecommended: '1.21.2'
 gkerecommended: '1.36'
 eksrecommended: '1.37'
 openshiftrecommended: '4.22'
-minikuberecommended: '1.39.0'
+minikuberecommended: '1.37.0'
 dockerdesktoprecommended: '4.30.0'
 
 # Monitoring
