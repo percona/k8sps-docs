@@ -21,9 +21,9 @@ pxb80recommended: '8.0.35-36.1'
 
 # MySQL Router
 
-router97recommended: '9.7.4'
-router84recommended: '8.4.13'
-routerrecommended: '8.0.46'
+router97recommended: '9.7.4-4.1'
+router84recommended: '8.4.13-13.1'
+routerrecommended: '8.0.46-37.1'
 
 # Other software
 
@@ -31,7 +31,7 @@ haproxyrecommended: '2.8.29-1'
 orchestratorrecommended: '3.2.6-26.1'
 ptrecommended: '3.7.2-1'
 fluentbitrecommended: '5.2.1-1'
-binlogserverrecommended: '0.5.0'
+binlogserverrecommended: '0.4.1'
 pmm3recommended: '3.11.0'
 certmanagerrecommended: '1.21.2'
 
@@ -40,7 +40,7 @@ certmanagerrecommended: '1.21.2'
 gkerecommended: '1.36'
 eksrecommended: '1.37'
 openshiftrecommended: '4.22'
-minikuberecommended: '1.37.0'
+minikuberecommended: '1.39.0'
 dockerdesktoprecommended: '4.30.0'
 
 # Monitoring
