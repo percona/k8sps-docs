@@ -646,7 +646,7 @@ The Operator rejects a Custom Resource that enables `advertiseExternalAddress` w
     kubectl get configmap replica-cluster-mysql-advertised-addresses -n $REPLICA_NS -o yaml
     ```
 
-3. In the ClusterSet Custom Resource, set `endpoints[].host` of each cluster to an address that the Operator managing the ClusterSet can reach from its Kubernetes cluster. For the replica, use the LoadBalancer address of Pod-0. Then [create the ClusterSet](#step-4-create-the-clusterset) as usual.
+3. In the ClusterSet Custom Resource, set `endpoints[].host` of each cluster to an address that the Operator managing the ClusterSet can reach from its Kubernetes cluster. For the replica, use the LoadBalancer address of Pod-0. Then [create the ClusterSet](#step-4-create-the-clusterset).
 
 Group Replication inside each cluster still uses the internal Pod names to communicate, so only ClusterSet traffic goes through the LoadBalancers. When either side advertises an external address, the Operator runs `createReplicaCluster` with MySQL Shell connectivity checks turned off, because those checks also try the internal names across sites.
 
