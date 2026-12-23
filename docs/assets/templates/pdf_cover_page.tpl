@@ -4,7 +4,5 @@
 <img src="assets/images/Percona_Color_Dark.svg" />
 </p>
 <h1>Operator for MySQL based on Percona Server for MySQL </h1>
-{% if config.site_description %}
-<h1>{{ config.site_description }}</h1>
-{% endif %} 
-<h2> 1.3.0 (October 29, 2026)</h2>
+<h1> Documentation </h1>
+<h2> 1.3.1 (December 23, 2026)</h2>
