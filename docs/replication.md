@@ -87,7 +87,7 @@ For cross-region links, prefer `REQUIRED` or a stricter mode over the default `A
 
 Before you create a ClusterSet, ensure the following:
 
-* **Network connectivity** — ClusterSet members are linked by the network address, not Kubernetes references. Clusters can live in different Kubernetes clusters, on-premises or in another cloud but they must be reachable and managed by the Operator.
+* **Network connectivity** — ClusterSet members are linked by the network address, not Kubernetes references. Clusters can live in different Kubernetes clusters, on-premises or in another cloud but they must be reachable and managed by the Operator. ClusterSet connects to each MySQL instance by the address it reports as `report_host`. By default, that is the Pod's internal DNS name, which other Kubernetes clusters can't resolve. To run a ClusterSet across Kubernetes clusters, expose each MySQL Pod with a LoadBalancer and enable `mysql.expose.advertiseExternalAddress` (Operator 1.4.0 and later). See [Run a ClusterSet across Kubernetes clusters](replication-setup.md#run-a-clusterset-across-kubernetes-clusters).
 * **Matching system user credentials** — All system user credentials must be identical across every cluster in the ClusterSet. The primary's user table
 is cloned to replicas during `createReplicaCluster`, so
 credentials cannot differ per site.

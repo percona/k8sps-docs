@@ -179,6 +179,8 @@ mysql:
     type: LoadBalancer
 ```
 
+By default, each MySQL instance still reports its internal DNS name (`<pod>.<cluster>-mysql.<namespace>`) to other members as `report_host`. For a Group Replication cluster that is part of a ClusterSet spanning several Kubernetes clusters, set `mysql.expose.advertiseExternalAddress: true` so that each instance reports its LoadBalancer address instead. See [Run a ClusterSet across Kubernetes clusters](replication-setup.md#run-a-clusterset-across-kubernetes-clusters).
+
 To find all exposed services, run:
 
 ```bash

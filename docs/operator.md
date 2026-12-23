@@ -924,11 +924,19 @@ Specifies whether Service should [route internal traffic :octicons-link-external
 
 ### `mysql.expose.loadBalancerSourceRanges`
 
-The range of client IP addresses from which the load balancer should be reachable (if not set, there are no limitations).
+The range of client IP addresses from which the load balancer should be reachable (if not set, there are no limitations). If you enable [`mysql.expose.advertiseExternalAddress`](#mysqlexposeadvertiseexternaladdress), include the Pod CIDRs of every Kubernetes cluster in the ClusterSet.
 
 | Value type  | Example    |
 | ----------- | ---------- |
 | :material-code-string: string     | `10.0.0.0/8` |
+
+### `mysql.expose.advertiseExternalAddress`
+
+Makes each MySQL Pod report its per-Pod LoadBalancer address (ingress IP or hostname) as `report_host` instead of its internal DNS name. Use it to [run a ClusterSet across Kubernetes clusters](replication-setup.md#run-a-clusterset-across-kubernetes-clusters). Requires the `group-replication` [cluster type](#mysqlclustertype), [`mysql.expose.enabled`](#mysqlexposeenabled) set to `true` and [`mysql.expose.type`](#mysqlexposetype) set to `LoadBalancer`. Available starting with Operator version 1.4.0.
+
+| Value type  | Example    |
+| ----------- | ---------- |
+| :material-toggle-switch-outline: boolean     | `false` |
 
 ### `mysql.volumeSpec.emptyDir`
 

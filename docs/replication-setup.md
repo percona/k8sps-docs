@@ -607,6 +607,58 @@ Underlying `PerconaServerMySQL` clusters **continue running** as standalone Inno
 If dissolve fails (for example, because the primary is permanently unreachable), the Custom Resource stays with `deletionTimestamp` set. Fix connectivity or resolve the MySQL-side issue, then the finalizer retries automatically.
 
 To delete the primary and replica clusters, delete their `PerconaServerMySQL` Custom Resources after the ClusterSet is gone.
+
+## Run a ClusterSet across Kubernetes clusters
+
+The steps above run both clusters in the same Kubernetes cluster. If the primary and replica clusters run in different Kubernetes clusters, the MySQL instances of each site must be reachable from the other site by the address they report.
+
+Each Group Replication member reports its internal DNS name (`<pod>.<cluster>-mysql.<namespace>`) as `report_host`. InnoDB ClusterSet stores this address in its metadata and uses it for the replication channel, the clone donor and MySQL Shell connections. The other site cannot resolve the internal name, so adding the replica fails with an `Unknown host` error. Exposing the Pods alone doesn't fix it, because MySQL still reports the internal name.
+
+Starting with Operator version 1.4.0, you can make each MySQL Pod report its own LoadBalancer address instead. To do this, enable the [`mysql.expose.advertiseExternalAddress`](operator.md#mysqlexposeadvertiseexternaladdress) option on every cluster in the ClusterSet.
+
+### Requirements
+
+* The cluster type is `group-replication`
+* `mysql.expose.enabled` is `true` and `mysql.expose.type` is `LoadBalancer`, so that each MySQL Pod gets its own LoadBalancer Service
+* Each LoadBalancer is reachable from the other Kubernetes clusters on the MySQL ports. If you set `mysql.expose.loadBalancerSourceRanges`, include the Pod CIDRs of every Kubernetes cluster in the ClusterSet
+
+The Operator rejects a Custom Resource that enables `advertiseExternalAddress` without the other settings.
+
+### Configure the clusters
+
+1. Add the following to the Custom Resource of each cluster. For the replica, also keep `spec.mysql.bootstrap.mode: manual`:
+
+    ```yaml
+    spec:
+      mysql:
+        clusterType: group-replication
+        expose:
+          enabled: true
+          type: LoadBalancer
+          advertiseExternalAddress: true
+    ```
+
+2. Apply the Custom Resources. The Operator writes the LoadBalancer address (ingress IP or hostname) of each Pod to the `<cluster-name>-mysql-advertised-addresses` ConfigMap and mounts it into the MySQL Pods. A Pod waits until its LoadBalancer gets an address, then starts MySQL with that address as `report_host`.
+
+    Check the addresses:
+
+    ```bash
+    kubectl get configmap replica-cluster-mysql-advertised-addresses -n $REPLICA_NS -o yaml
+    ```
+
+3. In the ClusterSet Custom Resource, set `endpoints[].host` of each cluster to an address that the Operator managing the ClusterSet can reach from its Kubernetes cluster. For the replica, use the LoadBalancer address of Pod-0. Then [create the ClusterSet](#step-4-create-the-clusterset).
+
+Group Replication inside each cluster still uses the internal Pod names to communicate, so only ClusterSet traffic goes through the LoadBalancers. When either side advertises an external address, the Operator runs `createReplicaCluster` with MySQL Shell connectivity checks turned off, because those checks also try the internal names across sites.
+
+### When a LoadBalancer address changes
+
+If the address of a Pod's LoadBalancer changes (for example, after the Service is recreated), the Operator updates the ConfigMap and adds the `percona.com/stale-advertised-address` annotation to that Pod. It then restarts annotated Pods one at a time so that they report the new address:
+
+* It restarts secondaries first and the primary last. Before restarting the primary, it switches the primary role to another member.
+* It restarts a Pod only when all MySQL Pods are ready and no backup is running.
+
+After the restart, the Operator updates the InnoDB Cluster metadata with the new address.
+
 ## Troubleshooting
 
 | Symptom | What to check |
@@ -619,6 +671,8 @@ To delete the primary and replica clusters, delete their `PerconaServerMySQL` Cu
 | Replica `globalStatus: OK_NOT_REPLICATING`, `RejoinFailed` or `ClusterSetMemberRejoinFailed` | The replica is healthy but ClusterSet replication is down (for example after a long primary outage). Or a rejoin attempt did not restore `globalStatus: OK`.Inspect the rejoin Job logs, then [rejoin the replica](#rejoin-a-replica-cluster). |
 | `ErrorReconcile: True`, reason `AccessDenied` | Incorrect password configured on the replica site |
 | `ErrorReconcile: True`, reason `PrimaryUnreachable` | Primary cluster is not reachable |
+| `createReplicaCluster` Job fails with `Unknown host` | The clusters run in different Kubernetes clusters and report internal DNS names. [Advertise external addresses](#run-a-clusterset-across-kubernetes-clusters) |
+| MySQL Pod logs show `Waiting for advertised address` | `advertiseExternalAddress` is enabled and the Pod's LoadBalancer has no address yet. Check the `<cluster-name>-mysql-<N>` Service and the `<cluster-name>-mysql-advertised-addresses` ConfigMap |
 | `ReplicaManagementFailure` | One or more replicas could not be added or removed. See the condition message for exact details. Make sure that your replicas are reachable before removing them. |
 | Member cluster stays `Terminating` | The `percona.com/clusterset-protection` finalizer is still set. Remove the cluster from the ClusterSet. Or, delete the ClusterSet and then delete the cluster. |
 
